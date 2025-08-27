@@ -112,7 +112,12 @@ function Dashboard() {
   const router = useRouter();
   const [selectedQR, setSelectedQR] = useState<QRCode | null>(null);
 
-  const { data, isLoading } = db.useQuery({
+  // First try to get all QR codes to debug
+  const { data: allData } = db.useQuery({
+    qr_codes: {}
+  });
+
+  const { data, isLoading, error } = db.useQuery({
     qr_codes: {
       $: { 
         where: { 'owner.id': user.id },
@@ -124,13 +129,6 @@ function Dashboard() {
 
   const qrCodes = data?.qr_codes || [];
 
-  const toggleQRStatus = async (qrCode: QRCode) => {
-    await db.transact(
-      db.tx.qr_codes[qrCode.id].update({
-        is_active: !qrCode.is_active
-      })
-    );
-  };
 
   const deleteQR = async (qrId: string) => {
     if (confirm('Are you sure you want to delete this QR code?')) {
@@ -312,14 +310,8 @@ function Dashboard() {
 
                   <div className="flex gap-2">
                     <button
-                      onClick={() => toggleQRStatus(selectedQR)}
-                      className="flex-1 px-4 py-2 border border-border rounded hover:bg-secondary transition-colors font-medium"
-                    >
-                      {selectedQR.is_active ? 'Deactivate' : 'Activate'}
-                    </button>
-                    <button
                       onClick={() => deleteQR(selectedQR.id)}
-                      className="px-4 py-2 border border-red-200 text-danger rounded hover:bg-red-50 transition-colors font-medium"
+                      className="w-full px-4 py-2 border border-red-200 text-danger rounded hover:bg-red-50 transition-colors font-medium"
                     >
                       Delete
                     </button>
